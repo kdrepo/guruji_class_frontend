@@ -1,0 +1,814 @@
+# Lecture AI Backend API Guide (Frontend Integration)
+
+This file is the contract for frontend integration.
+
+Base URL (local):
+
+```txt
+http://localhost:8000
+```
+
+All API routes are under `/api/...`.
+
+## Quick Start (Backend)
+
+1. Run PostgreSQL and Redis.
+2. Apply migrations:
+
+```bash
+venv\Scripts\python manage.py migrate
+```
+
+3. Start Django:
+
+```bash
+venv\Scripts\python manage.py runserver
+```
+
+4. Start Celery worker:
+
+```bash
+venv\Scripts\celery -A config worker -l info -P solo
+```
+
+## Global API Conventions
+
+- Content type: `application/json`
+- Auth header (protected routes): `Authorization: Bearer <access_token>`
+- Error format:
+
+```json
+{
+  "error": "message"
+}
+```
+
+- Default paginated response:
+
+```json
+{
+  "count": 0,
+  "next": null,
+  "previous": null,
+  "results": []
+}
+```
+
+## Status Enums
+
+Lecture status:
+
+- `pending`
+- `processing`
+- `completed`
+- `failed`
+
+Ingestion stage status:
+
+- `pending`
+- `running`
+- `completed`
+- `failed`
+
+Ingestion stage names:
+
+- `ingest_input`
+- `llm_extraction`
+- `normalize_json`
+- `anchor_extraction`
+- `database_storage`
+- `embedding_generation`
+
+## Ingestion APIs
+
+### 1) Start Ingestion
+
+`POST /api/ingest-youtube/`
+
+Request body:
+
+```json
+{
+  "youtube_url": "https://www.youtube.com/watch?v=EJ7wJwDHxNI",
+  "lecture_text": "Paste lecture text here...",
+  "title": "Optional title"
+}
+```
+
+Success response (`202`):
+
+```json
+{
+  "lecture_id": 7,
+  "status": "pending",
+  "task_id": "2f281e6e-7ae1-4f9b-9cc1-6ddaf4a211f4"
+}
+```
+
+If same lecture is currently running (`409`):
+
+```json
+{
+  "lecture_id": 7,
+  "status": "processing",
+  "message": "Lecture is already processing."
+}
+```
+
+### 2) Poll Ingestion Status
+
+`GET /api/ingestion-status/<lecture_id>/`
+
+Response:
+
+```json
+{
+  "lecture": {
+    "id": 7,
+    "title": "YouTube Lecture EJ7wJwDHxNI",
+    "youtube_url": "https://www.youtube.com/watch?v=EJ7wJwDHxNI",
+    "status": "processing",
+    "duration": 3920,
+    "created_at": "2026-03-09T13:40:11.321000+00:00"
+  },
+  "run": {
+    "id": 10,
+    "status": "running",
+    "started_at": "2026-03-09T13:40:12.114000+00:00",
+    "completed_at": null,
+    "error_message": ""
+  },
+  "stages": [
+    {
+      "stage": "ingest_input",
+      "label": "Ingest Input",
+      "status": "completed",
+      "message": "Input accepted (118942 characters).",
+      "started_at": "2026-03-09T13:40:12.118000+00:00",
+      "completed_at": "2026-03-09T13:40:12.120000+00:00"
+    }
+  ],
+  "stage_labels": {
+    "ingest_input": "Ingest Input",
+    "llm_extraction": "LLM Extraction",
+    "normalize_json": "Normalize JSON",
+    "anchor_extraction": "Anchor Extraction",
+    "database_storage": "Database Storage",
+    "embedding_generation": "Embedding Generation"
+  }
+}
+```
+
+## Lecture Knowledge APIs
+
+### 1) List Lectures
+
+`GET /api/lectures/`
+
+Paginated response:
+
+```json
+{
+  "count": 1,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": 7,
+      "title": "YouTube Lecture EJ7wJwDHxNI",
+      "youtube_url": "https://www.youtube.com/watch?v=EJ7wJwDHxNI",
+      "status": "completed",
+      "aws_s3_audio_link": null
+    }
+  ]
+}
+```
+
+### 2) Lecture Detail
+
+`GET /api/lectures/<lecture_id>/`
+
+Response:
+
+```json
+{
+  "id": 7,
+  "title": "YouTube Lecture EJ7wJwDHxNI",
+  "youtube_url": "https://www.youtube.com/watch?v=EJ7wJwDHxNI",
+  "status": "completed",
+  "aws_s3_audio_link": null,
+  "breadcrumbs": {
+    "book": "The Human Cycle",
+    "chapter": "Education",
+    "subheading": "Role of the Teacher"
+  },
+  "chapters": [],
+  "topics": [
+    {
+      "title": "Knowledge as Unfolding",
+      "description": "True knowledge unfolds from potential already present within the individual.",
+      "start_time": 10,
+      "end_time": 62,
+      "timestamp": 10
+    }
+  ],
+  "questions": [
+    {
+      "question": "How is knowledge acquired, and what is its true nature?",
+      "answer": "Knowledge unfolds from what already exists within the individual.",
+      "start_time": 10,
+      "end_time": 62,
+      "timestamp": 10
+    }
+  ],
+  "concepts": [
+    {
+      "concept": "Knowledge as Inner Unfolding",
+      "description": "Learning reveals what already exists within the soul.",
+      "start_time": 10,
+      "end_time": 62,
+      "timestamp": 10
+    }
+  ]
+}
+```
+
+### 3) Lecture Topics
+
+`GET /api/lectures/<lecture_id>/topics/`
+
+Response:
+
+```json
+[
+  {
+    "title": "Knowledge as Unfolding",
+    "description": "True knowledge unfolds from potential already present within the individual.",
+    "start_time": 10,
+    "end_time": 62,
+    "timestamp": 10
+  }
+]
+```
+
+### 4) Lecture Questions
+
+`GET /api/lectures/<lecture_id>/questions/`
+
+Paginated response:
+
+```json
+{
+  "count": 1,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "question": "How is knowledge acquired, and what is its true nature?",
+      "answer": "Knowledge unfolds from what already exists within the individual.",
+      "start_time": 10,
+      "end_time": 62,
+      "timestamp": 10
+    }
+  ]
+}
+```
+
+### 5) Lecture Chapters
+
+`GET /api/lectures/<lecture_id>/chapters/`
+
+Response:
+
+```json
+[]
+```
+
+## Book Navigation APIs
+
+### 1) List Books
+
+`GET /api/books/`
+
+Response:
+
+```json
+[
+  {
+    "id": 1,
+    "title": "The Life Divine"
+  },
+  {
+    "id": 2,
+    "title": "The Synthesis of Yoga"
+  }
+]
+```
+
+### 2) Book TOC
+
+`GET /api/books/<book_id>/toc/`
+
+Response:
+
+```json
+{
+  "book": {
+    "id": 1,
+    "title": "The Life Divine"
+  },
+  "chapters": [
+    {
+      "id": 10,
+      "title": "Human Aspiration",
+      "subheadings": [
+        {
+          "id": 101,
+          "title": "The Search for Truth"
+        }
+      ]
+    }
+  ]
+}
+```
+
+### 3) Subheading Detail
+
+`GET /api/subheadings/<id>/`
+
+Response:
+
+```json
+{
+  "id": 101,
+  "title": "The Search for Truth",
+  "content": "Full text content",
+  "breadcrumb": {
+    "book": {
+      "id": 1,
+      "title": "The Life Divine"
+    },
+    "chapter": {
+      "id": 10,
+      "title": "Human Aspiration"
+    },
+    "subheading": {
+      "id": 101,
+      "title": "The Search for Truth"
+    }
+  },
+  "lecture_count": 24
+}
+```
+
+## Semantic Search API
+
+### Search
+
+`GET /api/search?q=<query>`  
+Also supported: `GET /api/search/?q=<query>`
+
+Supported query params:
+
+- `q` required search text
+- `books` optional comma-separated book ids, example `books=2,5`
+- `authors` optional comma-separated author names, example `authors=Sri Aurobindo,Mother`
+- `in_topics` optional boolean
+- `in_questions` optional boolean
+- `in_concepts` optional boolean
+- `in_summary` optional boolean
+- `in_book_text` optional boolean
+- `page` optional integer, default `1`
+- `limit` optional integer, default `20`, max `100`
+
+Default entity scope when no `in_*` flags are provided:
+
+- topics
+- questions
+- concepts
+- summary
+
+Ranking:
+
+- Vector similarity only (`pgvector`, cosine distance)
+- Weights:
+  - topics `1.0`
+  - questions `0.9`
+  - concepts `0.85`
+  - summary `0.7`
+  - book_text `0.6`
+- Lecture score = max weighted entity score for that lecture
+- Breadcrumbs are resolved from lecture-subheading mapping:
+  - `Lecture -> Subheading -> Chapter -> Book`
+
+Response:
+
+```json
+{
+  "results": [
+    {
+      "lecture_id": 12,
+      "lecture_title": "Education Philosophy Lecture",
+      "youtube_url": "https://youtube.com/...",
+      "breadcrumbs": {
+        "book": "The Human Cycle",
+        "chapter": "Education",
+        "subheading": "Role of the Teacher"
+      },
+      "score": 0.92,
+      "topics": [
+        {
+          "topic": "Teacher as Facilitator",
+          "description": "Teachers guide students in discovering knowledge within.",
+          "timestamp_start": "18:26",
+          "timestamp_end": "19:33",
+          "score": 0.92
+        }
+      ],
+      "questions": [
+        {
+          "question": "How is knowledge acquired?",
+          "answer": "Knowledge unfolds from what already exists within.",
+          "timestamp_start": "0:10",
+          "timestamp_end": "1:02",
+          "score": 0.83
+        }
+      ],
+      "concepts": [
+        {
+          "concept": "Teacher as Facilitator",
+          "description": "Teacher as helper and guide.",
+          "timestamp_start": "18:26",
+          "timestamp_end": "19:33",
+          "score": 0.78
+        }
+      ],
+      "summary": [
+        {
+          "summary_text": "A concise lecture summary...",
+          "score": 0.61
+        }
+      ],
+      "book_text": [
+        {
+          "book": "The Human Cycle",
+          "chapter": "Education",
+          "subheading": "Role of the Teacher",
+          "score": 0.55
+        }
+      ]
+    }
+  ],
+  "page": 1,
+  "limit": 20,
+  "total": 1
+}
+```
+
+## Books/Subheadings Bootstrap (for Breadcrumbs)
+
+Search breadcrumbs and `in_book_text=true` results require lectures to be linked with at least one subheading.
+
+Run once to create a shared Book/Chapter/Subheading and map lectures:
+
+```bash
+venv\Scripts\python manage.py bootstrap_subheading_links
+```
+
+Optional (map all lectures, including already mapped):
+
+```bash
+venv\Scripts\python manage.py bootstrap_subheading_links --all-lectures
+```
+
+## Auth APIs (JWT)
+
+These endpoints do not use trailing slash.
+
+### 1) Register
+
+`POST /api/auth/register`
+
+Request:
+
+```json
+{
+  "email": "user@example.com",
+  "password": "password123"
+}
+```
+
+Response (`201`):
+
+```json
+{
+  "access": "jwt-access-token",
+  "refresh": "jwt-refresh-token",
+  "user": {
+    "id": 1,
+    "email": "user@example.com",
+    "username": "user"
+  }
+}
+```
+
+### 2) Login
+
+`POST /api/auth/login`
+
+Request:
+
+```json
+{
+  "email": "user@example.com",
+  "password": "password123"
+}
+```
+
+Response (`200`):
+
+```json
+{
+  "access": "jwt-access-token",
+  "refresh": "jwt-refresh-token",
+  "user": {
+    "id": 1,
+    "email": "user@example.com",
+    "username": "user"
+  }
+}
+```
+
+### 3) Google Login
+
+`POST /api/auth/google`
+
+Request:
+
+```json
+{
+  "id_token": "GOOGLE_ID_TOKEN"
+}
+```
+
+Response (`200`):
+
+```json
+{
+  "access": "jwt-access-token",
+  "refresh": "jwt-refresh-token",
+  "user": {
+    "id": 4,
+    "email": "user@gmail.com",
+    "username": "user"
+  }
+}
+```
+
+## User Interaction APIs (Auth Required)
+
+These endpoints do not use trailing slash.
+
+### 1) My Profile
+
+`GET /api/profile`
+
+Response:
+
+```json
+{
+  "user": {
+    "id": 1,
+    "email": "user@example.com",
+    "username": "user",
+    "first_name": "Vivek",
+    "last_name": "Sharma",
+    "name": "Vivek Sharma"
+  },
+  "folders": [
+    {
+      "id": 2,
+      "name": "Revision",
+      "bookmarks_count": 1,
+      "created_at": "2026-03-11T08:40:10.103000+00:00",
+      "updated_at": "2026-03-11T08:40:10.103000+00:00"
+    }
+  ],
+  "bookmarks": [
+    {
+      "id": 3,
+      "lecture_id": 7,
+      "lecture_title": "YouTube Lecture EJ7wJwDHxNI",
+      "folder_id": 2,
+      "folder_name": "Revision",
+      "note": "Important section",
+      "created_at": "2026-03-09T13:55:30.103000+00:00"
+    }
+  ]
+}
+```
+
+### 2) List My Bookmarks
+
+`GET /api/bookmarks`
+
+Response:
+
+```json
+{
+  "count": 1,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": 3,
+      "lecture_id": 7,
+      "lecture_title": "YouTube Lecture EJ7wJwDHxNI",
+      "folder_id": 2,
+      "folder_name": "Revision",
+      "note": "Important section",
+      "created_at": "2026-03-09T13:55:30.103000+00:00"
+    }
+  ]
+}
+```
+
+### 3) Add Bookmark
+
+`POST /api/bookmarks`
+
+Request:
+
+```json
+{
+  "lecture_id": 7,
+  "folder_id": 2,
+  "note": "Important section"
+}
+```
+
+Response (`201`):
+
+```json
+{
+  "id": 3,
+  "lecture_id": 7,
+  "lecture_title": "YouTube Lecture EJ7wJwDHxNI",
+  "folder_id": 2,
+  "folder_name": "Revision",
+  "note": "Important section",
+  "created_at": "2026-03-09T13:55:30.103000+00:00"
+}
+```
+
+### 4) Remove Bookmark
+
+`DELETE /api/bookmarks/<bookmark_id>`
+
+Response (`204`): empty body
+
+### 5) Create Bookmark Folder
+
+`POST /api/bookmark-folders`
+
+Request:
+
+```json
+{
+  "name": "Revision"
+}
+```
+
+Response (`201`):
+
+```json
+{
+  "id": 2,
+  "name": "Revision",
+  "bookmarks_count": 0,
+  "created_at": "2026-03-11T08:40:10.103000+00:00",
+  "updated_at": "2026-03-11T08:40:10.103000+00:00"
+}
+```
+
+### 6) List Bookmark Folders
+
+`GET /api/bookmark-folders`
+
+Response:
+
+```json
+[
+  {
+    "id": 2,
+    "name": "Revision",
+    "bookmarks_count": 3,
+    "created_at": "2026-03-11T08:40:10.103000+00:00",
+    "updated_at": "2026-03-11T08:40:10.103000+00:00"
+  }
+]
+```
+
+### 7) Rename Bookmark Folder
+
+`PATCH /api/bookmark-folders/<folder_id>`
+
+Request:
+
+```json
+{
+  "name": "Important"
+}
+```
+
+Response (`200`):
+
+```json
+{
+  "id": 2,
+  "name": "Important",
+  "bookmarks_count": 3,
+  "created_at": "2026-03-11T08:40:10.103000+00:00",
+  "updated_at": "2026-03-11T09:05:01.503000+00:00"
+}
+```
+
+### 8) Delete Bookmark Folder
+
+`DELETE /api/bookmark-folders/<folder_id>`
+
+Response (`204`): empty body
+
+Notes:
+
+- Folder deletion does not delete bookmarks.
+- Linked bookmarks get `folder_id = null`.
+
+### 9) Move Bookmark To Folder
+
+`PATCH /api/bookmarks/<bookmark_id>/folder`
+
+Request:
+
+```json
+{
+  "folder_id": 2
+}
+```
+
+Response (`200`):
+
+```json
+{
+  "id": 3,
+  "lecture_id": 7,
+  "lecture_title": "YouTube Lecture EJ7wJwDHxNI",
+  "folder_id": 2,
+  "folder_name": "Revision",
+  "note": "Important section",
+  "created_at": "2026-03-09T13:55:30.103000+00:00"
+}
+```
+
+To remove from folder:
+
+```json
+{
+  "folder_id": null
+}
+```
+
+### 10) Report Lecture
+
+`POST /api/lectures/<lecture_id>/report`
+
+Request:
+
+```json
+{
+  "reason_text": "Audio quality is poor"
+}
+```
+
+Response (`201`):
+
+```json
+{
+  "message": "Report submitted successfully"
+}
+```
+
+## Frontend Notes
+
+- Poll `/api/ingestion-status/<lecture_id>/` every 2-3 seconds after submit.
+- Treat `timestamp` as alias of `start_time`.
+- All times are seconds.
+- `chapters` may be empty in current pipeline.
+- Breadcrumbs can be blank if a lecture has no subheading mapping.
+- For search, you can call either `/api/search` or `/api/search/`.
+- Current extraction expects LLM output with:
+  - `topics[].start_time/end_time`
+  - `major_questions[].start_time/end_time`
+  - `main_concepts[].start_time/end_time`
+  - `story`
+  - `summery_video`

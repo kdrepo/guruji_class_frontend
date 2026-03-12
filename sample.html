@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>DeepLearn AI - Interactive Learning</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#1a1a7f", // Deep Indigo
+                        "accent": "#f59e0b", // Amber
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#121220",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .chapter-active {
+            border-left: 4px solid #f59e0b;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 antialiased">
+<!-- Top Navigation Bar -->
+<header class="sticky top-0 z-50 w-full border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-background-dark/80 backdrop-blur-md">
+<div class="mx-auto flex max-w-[1440px] items-center justify-between px-6 py-3">
+<div class="flex items-center gap-8">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary dark:text-accent text-3xl">terminal</span>
+<h2 class="text-xl font-bold tracking-tight text-primary dark:text-white">DeepLearn AI</h2>
+</div>
+<nav class="hidden md:flex items-center gap-6">
+<a class="text-sm font-semibold text-primary border-b-2 border-primary pb-1" href="#">Courses</a>
+<a class="text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-primary transition-colors" href="#">My Library</a>
+<a class="text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-primary transition-colors" href="#">Certificates</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative hidden sm:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">search</span>
+<input class="h-10 w-64 rounded-lg border-none bg-slate-100 dark:bg-slate-800 pl-10 text-sm focus:ring-2 focus:ring-primary" placeholder="Search lessons..." type="text"/>
+</div>
+<div class="h-10 w-10 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center overflow-hidden">
+<img alt="User Avatar" class="h-full w-full object-cover" data-alt="Professional user profile avatar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDvmdpgV9h0KkCTMqn-C0qtrTL5ghZdhI_ZMhAkAGFlB-Rs0bGDiTl0bH_XUNM7KyvP4Z7P1x9rCfsmgx1BJyfBOhBaZ3vVBwnU4dt24UkWTs3QllqtPWy_h1lnhLthFlU0QdRjjSr_VEkhZAGFX5a_tI5VKRcB8t5Yq-8Np0ueGvE3sq6Ph5amD4JwPozTYY2xfVVtJ6_KLHOZGb-sH4RzMbVlAh7OfKe9fTN0LWU922R1AhAgMOsaUbQOC6D-T3Z3IiQXLx7vcg"/>
+</div>
+</div>
+</div>
+</header>
+<main class="mx-auto max-w-[1440px] p-6"><div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+<!-- Left Column: Course Hierarchy -->
+<aside class="xl:col-span-2 hidden xl:block">
+<div class="sticky top-24 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 h-[calc(100vh-120px)] overflow-y-auto">
+<h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4 px-2">Course Content</h3>
+<div class="space-y-1">
+<div class="flex items-center gap-2 px-2 py-2 text-sm text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg cursor-pointer">
+<span class="material-symbols-outlined text-sm">expand_more</span>
+<span class="font-medium">Module 1: Fundamentals</span>
+</div>
+<div class="pl-6 space-y-1">
+<div class="px-2 py-1.5 text-sm text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-accent cursor-pointer flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">check_circle</span>
+<span>L1: What is DL?</span>
+</div>
+<div class="px-2 py-1.5 text-sm text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-accent cursor-pointer flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">check_circle</span>
+<span>L2: History &amp; Trends</span>
+</div>
+</div>
+<div class="flex items-center gap-2 px-2 py-2 text-sm text-primary bg-primary/5 rounded-lg cursor-pointer">
+<span class="material-symbols-outlined text-sm">expand_more</span>
+<span class="font-bold">Module 2: Architectures</span>
+</div>
+<div class="pl-6 space-y-1">
+<div class="px-2 py-1.5 text-sm font-semibold text-primary dark:text-accent border-l-2 border-primary dark:border-accent ml-1">
+                        L4: Neural Network Paradigms
+                    </div>
+<div class="px-2 py-1.5 text-sm text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-accent cursor-pointer">
+                        L5: Backpropagation Deep Dive
+                    </div>
+</div>
+</div>
+</div>
+</aside>
+<!-- Center Column: Video & Tabs -->
+<div class="xl:col-span-7 flex flex-col gap-6">
+<div class="relative overflow-hidden rounded-xl bg-black aspect-video shadow-xl group">
+<div class="absolute inset-0 flex items-center justify-center bg-slate-900/40 group-hover:bg-slate-900/20 transition-all cursor-pointer">
+<div class="h-20 w-20 rounded-full bg-accent text-white flex items-center justify-center shadow-lg transform group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-5xl fill-1">play_arrow</span>
+</div>
+</div>
+<div class="absolute bottom-0 left-0 right-0 p-6 flex flex-col gap-2 bg-gradient-to-t from-black/80 to-transparent">
+<div class="flex items-center gap-4 text-white text-sm">
+<span>02:45 / 24:15</span>
+<div class="flex-1 h-1.5 bg-white/30 rounded-full overflow-hidden">
+<div class="h-full bg-accent w-1/4 rounded-full"></div>
+</div>
+</div>
+<div class="flex items-center justify-between">
+<h3 class="text-white font-medium">Lecture 4: Neural Network Architectures</h3>
+<div class="flex items-center gap-4 text-white">
+<span class="material-symbols-outlined cursor-pointer hover:text-accent transition-colors">settings</span>
+<span class="material-symbols-outlined cursor-pointer hover:text-accent transition-colors">fullscreen</span>
+</div>
+</div>
+</div>
+<img alt="Video Placeholder" class="absolute inset-0 w-full h-full object-cover -z-10 opacity-60" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAFXGRCSlgMTDXJg_ZeY5d6IJj-eK4JK9nCdirU_01fspA6IgF3hJT7GCOGLVHZ_5LPeo-YpsKyxM2zQuTM8DkZ4xonHRrI4gioFdATph_0xOjN4fUKGSBhjMfZ_Ej8qTv4iW01x92EEwbhH4pVQMyi3uOABCLMJ--UIkKVr4tVZPhd2AlcVll0trXN7i2iIRKoG6HO8G45jlx9vz4p_uVWlcPkj_QATwJLqFlXJn6lFOU2Gk0YhX7hhSbZq9tC5HsYwZls7iNaqQ"/>
+</div>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div>
+<h1 class="text-2xl font-bold text-slate-900 dark:text-white">Introduction to Deep Learning Paradigms</h1>
+<p class="text-slate-500 text-sm">Instructor: Dr. Aris Thorne • Oct 2023</p>
+</div>
+<div class="flex gap-2">
+<button class="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-accent transition-all">
+<span class="material-symbols-outlined text-slate-600 dark:text-slate-400">bookmark</span>
+</button>
+<button class="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-accent transition-all">
+<span class="material-symbols-outlined text-slate-600 dark:text-slate-400">edit_note</span>
+</button>
+</div>
+</div>
+<!-- Tabbed Interface -->
+<div class="mt-4 border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900 overflow-hidden">
+<div class="flex border-b border-slate-200 dark:border-slate-800">
+<button class="px-6 py-4 text-sm font-bold text-primary dark:text-accent border-b-2 border-primary dark:border-accent bg-primary/5">Chapters</button>
+<button class="px-6 py-4 text-sm font-semibold text-slate-500 hover:text-primary dark:hover:text-white">Questions</button>
+<button class="px-6 py-4 text-sm font-semibold text-slate-500 hover:text-primary dark:hover:text-white">Others</button>
+</div>
+<div class="p-6">
+<!-- Chapters Content (Moved from right side initially) -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div class="p-4 rounded-lg bg-primary/5 dark:bg-primary/20 border-l-4 border-accent">
+<div class="flex justify-between items-center">
+<span class="text-xs font-bold text-primary dark:text-accent">02:15 - CURRENT</span>
+<span class="material-symbols-outlined text-primary dark:text-accent">play_circle</span>
+</div>
+<p class="font-bold text-slate-900 dark:text-white mt-1">Core Concepts</p>
+<p class="text-xs text-slate-500 mt-2">Fundamentals of backprop and neural weight initialization.</p>
+</div>
+<div class="p-4 rounded-lg border border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
+<span class="text-xs font-bold text-slate-400">05:30</span>
+<p class="font-semibold text-slate-700 dark:text-slate-300 mt-1">Detailed Examples</p>
+</div>
+<div class="p-4 rounded-lg border border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
+<span class="text-xs font-bold text-slate-400">12:45</span>
+<p class="font-semibold text-slate-700 dark:text-slate-300 mt-1">Case Studies</p>
+</div>
+<div class="p-4 rounded-lg border border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
+<span class="text-xs font-bold text-slate-400">20:00</span>
+<p class="font-semibold text-slate-700 dark:text-slate-300 mt-1">Summary &amp; Next Steps</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Smart Navigation & Insights -->
+<aside class="xl:col-span-3">
+<div class="sticky top-24 flex flex-col gap-6">
+<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 shadow-sm">
+<div class="flex items-center gap-2 mb-4">
+<span class="material-symbols-outlined text-primary dark:text-accent">list_alt</span>
+<h2 class="text-lg font-bold text-slate-900 dark:text-white">Smart Navigation</h2>
+</div>
+<div class="space-y-2">
+<div class="flex items-center gap-3 p-3 rounded-lg bg-primary/5 dark:bg-primary/20 border-l-4 border-accent">
+<span class="text-xs font-bold text-primary dark:text-accent">02:15</span>
+<span class="text-sm font-bold text-primary dark:text-white">Core Concepts</span>
+</div>
+<div class="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer text-slate-500">
+<span class="text-xs font-bold w-8">05:30</span>
+<span class="text-sm font-medium">Detailed Examples</span>
+</div>
+<div class="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer text-slate-500">
+<span class="text-xs font-bold w-8">12:45</span>
+<span class="text-sm font-medium">Case Studies</span>
+</div>
+</div>
+</div>
+<div class="bg-accent/10 p-6 rounded-xl border border-accent/20">
+<div class="flex items-center gap-2 mb-3">
+<span class="material-symbols-outlined text-accent">lightbulb</span>
+<span class="text-xs font-bold text-accent uppercase tracking-wider">Quick Insight</span>
+</div>
+<p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                    Most students find the 12:45 Case Studies section particularly helpful for understanding real-world deployment.
+                </p>
+<button class="mt-4 text-xs font-bold text-accent hover:underline flex items-center gap-1">
+                    View related docs <span class="material-symbols-outlined text-xs">arrow_forward</span>
+</button>
+</div>
+</div>
+</aside>
+</div></main>
+<!-- Footer for context -->
+<footer class="mt-12 border-t border-slate-200 dark:border-slate-800 py-8 px-6">
+<div class="mx-auto max-w-[1440px] flex flex-col md:flex-row justify-between items-center gap-4 text-slate-500 text-sm">
+<p>© 2023 DeepLearn AI. All rights reserved.</p>
+<div class="flex items-center gap-6">
+<a class="hover:text-primary transition-colors" href="#">Privacy Policy</a>
+<a class="hover:text-primary transition-colors" href="#">Help Center</a>
+<a class="hover:text-primary transition-colors" href="#">Contact Support</a>
+</div>
+</div>
+</footer>
+</body></html>
